@@ -1,0 +1,12 @@
+.gradle/
+build/
+**/build/
+*.iml
+.idea/
+.local/
+.DS_Store
+*.log
+.env
+../.env
+
+Captura de tela*
