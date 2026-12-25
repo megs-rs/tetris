@@ -6,6 +6,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -37,6 +38,7 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes;
     private final GameController controller;
     private final GameSession session;
+    private final Texture background;
     private boolean ghostEnabled = false;
 
     public GameScreen(TetrisGame game) {
@@ -48,18 +50,21 @@ public class GameScreen extends ScreenAdapter {
         this.shapes = new ShapeRenderer();
         this.controller = new GameController();
         this.session = controller.getSession();
+        this.background = new Texture(Gdx.files.internal("images/jogo.jpeg"));
     }
 
     @Override
     public void render(float delta) {
         handleInput(delta);
 
-        Gdx.gl.glClearColor(0.06f, 0.06f, 0.09f, 1f);
+        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         camera.update();
+        game.getBatch().setProjectionMatrix(camera.combined);
         shapes.setProjectionMatrix(camera.combined);
 
+        drawBackground();
         drawPanels();
         drawBoardBackground();
         drawPlacedBlocks();
@@ -168,15 +173,33 @@ public class GameScreen extends ScreenAdapter {
         shapes.end();
     }
 
+    private void drawBackground() {
+        float imgW = background.getWidth();
+        float imgH = background.getHeight();
+        float scale = Math.max(WORLD_WIDTH / imgW, WORLD_HEIGHT / imgH);
+        float drawW = imgW * scale;
+        float drawH = imgH * scale;
+        float drawX = (WORLD_WIDTH - drawW) / 2f;
+        float drawY = (WORLD_HEIGHT - drawH) / 2f;
+
+        game.getBatch().begin();
+        game.getBatch().setColor(0.45f, 0.45f, 0.45f, 1f);
+        game.getBatch().draw(background, drawX, drawY, drawW, drawH);
+        game.getBatch().setColor(Color.WHITE);
+        game.getBatch().end();
+    }
+
     private void drawPanels() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0.09f, 0.09f, 0.13f, 1f);
+        shapes.setColor(0.06f, 0.06f, 0.10f, 0.55f);
         shapes.rect(8, BOARD_Y, SIDE_LEFT - 16, BOARD_H);
         shapes.rect(BOARD_X + BOARD_W + 8, BOARD_Y, SIDE_RIGHT - 16, BOARD_H);
         shapes.end();
 
         shapes.begin(ShapeRenderer.ShapeType.Line);
-        shapes.setColor(0.25f, 0.25f, 0.32f, 1f);
+        shapes.setColor(0.45f, 0.45f, 0.55f, 0.45f);
         shapes.rect(8, BOARD_Y, SIDE_LEFT - 16, BOARD_H);
         shapes.rect(BOARD_X + BOARD_W + 8, BOARD_Y, SIDE_RIGHT - 16, BOARD_H);
         shapes.rect(BOARD_X, BOARD_Y, BOARD_W, BOARD_H);
@@ -184,8 +207,10 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void drawBoardBackground() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0.1f, 0.1f, 0.14f, 1f);
+        shapes.setColor(0.06f, 0.06f, 0.10f, 0.62f);
         shapes.rect(BOARD_X, BOARD_Y, BOARD_W, BOARD_H);
         shapes.end();
     }
@@ -372,5 +397,6 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         shapes.dispose();
+        background.dispose();
     }
 }
