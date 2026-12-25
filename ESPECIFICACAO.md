@@ -4,33 +4,34 @@
 
 Jogo de Tetris single-player, implementado em **Java 17+** com **libGDX 1.12+**, seguindo as regras do *Tetris Guideline* (SRS, 7-bag, lock delay, hold, ghost piece, T-spin). Arquitetura separada em **regras puras em Java** (testáveis sem GPU) e **camada de apresentação libGDX** (renderização, entrada, áudio, persistência).
 
-**Plataformas-alvo:** Desktop (LWJGL3) e Android. **Resolução lógica:** 720x1280 (retrato) / 1280x720 (paisagem), com `FitViewport` mantendo proporção e letterbox.
+**Plataformas-alvo:** Desktop (LWJGL3) e Android. **Resolução lógica:** 560x720 (vertical, `FitViewport` com letterbox); janela desktop inicial 600x800.
+
+> **Status de implementação:** etapas 0–6 concluídas; itens ainda pendentes estão marcados em **Pendente** na tabela abaixo e detalhados em [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## 2. Requisitos Funcionais
 
-| ID | Requisito | Descrição |
-|----|-----------|-----------|
-| RF-01 | Tabuleiro | Matriz 10 colunas x 20 linhas visíveis + 4 linhas ocultas de spawn (24x10 internas). |
-| RF-02 | Tetrominós | 7 peças: I, O, T, S, Z, J, L, cada uma com 4 estados de rotação (0, R, 2, L). |
-| RF-03 | Geração | Randomizador *7-bag*: todas as 7 peças em ordem embaralhada antes de repetir o ciclo. |
-| RF-04 | Fila de próximas | Exibir as próximas 5 peças (Preview). |
-| RF-05 | Movimento | Esquerda/direita, rotação horária/anti-horária, soft drop, hard drop. |
-| RF-06 | Rotação SRS | *Super Rotation System* com tabelas de *wall kicks* para JLSTZ e I. |
-| RF-07 | Gravidade | Queda automática cuja velocidade aumenta com o nível (tabela por nível, ~1.0s a ~0.017s por célula). |
-| RF-08 | Lock delay | 500 ms após tocar no chão/peça; máximo de 15 resets de movimentação/rotação antes de travar. |
-| RF-09 | Hold | Armazenar 1 peça, trocável uma vez por peça em jogo; peça em hold retorna na orientação inicial. |
-| RF-10 | Ghost piece | Projeção semitransparente da posição final do hard drop. |
-| RF-11 | Limpeza de linhas | Detectar linhas completas, removê-las e deslocar linhas superiores para baixo, com animação. |
-| RF-12 | Pontuação | Guideline: 100/300/500/800 x nível por 1/2/3/4 linhas; soft drop +1/célula; hard drop +2/célula; T-spin e back-to-back; combo. |
-| RF-13 | Níveis | +1 nível a cada 10 linhas; velocidade e pontuação escalonadas. |
-| RF-14 | Fim de jogo | Game over quando uma nova peça colide no spawn (block out) ou ao travar acima do topo (lock out). |
-| RF-15 | Estados | Menu Principal, Jogando, Pausado, Fim de Jogo, Configurações. |
-| RF-16 | Pausa | Pausar/retomar, bloqueando gravidade e entrada de jogo; pausa automática ao perder foco. |
-| RF-17 | Recorde | Persistir maior pontuação e maior nível localmente; exibir "NEW RECORD" ao superar. |
-| RF-18 | Áudio | Efeitos para movimento, rotação, encaixe, limpeza de linha, T-spin, hard drop, game over + música opcional. |
-| RF-19 | Controles | Teclado (configurável) e toque (botões virtuais + gestos) no Android. |
-| RF-20 | Reinício | Reiniciar partida a partir do Game Over ou Pausa sem recriar a aplicação. |
-
+| ID | Requisito | Descrição | Status |
+|----|-----------|-----------|--------|
+| RF-01 | Tabuleiro | Matriz 10 colunas x 20 linhas visíveis + 4 linhas ocultas de spawn (24x10 internas). | Implementado |
+| RF-02 | Tetrominós | 7 peças: I, O, T, S, Z, J, L, cada uma com 4 estados de rotação (0, R, 2, L). | Implementado |
+| RF-03 | Geração | Randomizador *7-bag*: todas as 7 peças em ordem embaralhada antes de repetir o ciclo. | Implementado |
+| RF-04 | Fila de próximas | Exibir as próximas 5 peças (Preview). | Implementado |
+| RF-05 | Movimento | Esquerda/direita (toque imediato + DAS/ARR), rotação horária/anti-horária, soft drop, hard drop. | Implementado |
+| RF-06 | Rotação SRS | *Super Rotation System* com tabelas de *wall kicks* para JLSTZ, I, O e 180°. | Implementado |
+| RF-07 | Gravidade | Queda automática cuja velocidade aumenta com o nível (`pow(0.8 - (nivel-1)*0.007, nivel-1)`, mínimo 1/60s). | Implementado |
+| RF-08 | Lock delay | 500 ms após tocar no chão/peça; máximo de 15 resets de movimentação/rotação antes de travar. | Implementado |
+| RF-09 | Hold | Armazenar 1 peça, trocável uma vez por peça em jogo; peça em hold retorna na orientação inicial. | Implementado |
+| RF-10 | Ghost piece | Projeção translúcida com contorno da posição do hard drop; desligada por padrão, alternável com `G`. | Implementado (persistência pendente) |
+| RF-11 | Limpeza de linhas | Detectar linhas completas, removê-las e deslocar linhas superiores para baixo, com animação. | Lógica implementada; animação pendente |
+| RF-12 | Pontuação | Guideline: 100/300/500/800 x nível por 1/2/3/4 linhas; soft drop +1/célula; hard drop +2/célula; T-spin, back-to-back, combo e perfect clear. | Implementado |
+| RF-13 | Níveis | +1 nível a cada 10 linhas; velocidade e pontuação escalonadas. | Implementado |
+| RF-14 | Fim de jogo | Game over quando uma nova peça colide no spawn (block out) ou ao travar acima do topo (lock out). | Implementado |
+| RF-15 | Estados | Menu Principal, Jogando, Pausado, Fim de Jogo, Configurações. | Menu/Pausa/Game Over via overlay; Configurações pendente |
+| RF-16 | Pausa | Pausar/retomar (`P`/`Esc`), bloqueando gravidade e entrada; pausa automática ao perder foco. | Implementado |
+| RF-17 | Recorde | Persistir maior pontuação e maior nível localmente; exibir "NEW RECORD" ao superar. | Pendente (Etapa 7) |
+| RF-18 | Áudio | Efeitos para movimento, rotação, encaixe, limpeza de linha, T-spin, hard drop, game over + música opcional. | Pendente (Etapa 8) |
+| RF-19 | Controles | Teclado (configurável) e toque (botões virtuais + gestos) no Android. | Teclado implementado (fixo); remapeamento e toque pendentes |
+| RF-20 | Reinício | Reiniciar partida a partir do Game Over ou Pausa sem recriar a aplicação. | Implementado (`R`) |
 ## 3. Requisitos Não Funcionais
 
 - **Desempenho:** 60 FPS constantes em desktop e dispositivos Android mid-range; zero alocação de objetos no loop de renderização (`SpriteBatch` reutilizado, pools para partículas).
@@ -64,40 +65,27 @@ tetris/
 │   └── src/main/java/com/example/tetris/
 │       ├── TetrisGame.java          # Game: inicializa assets, telas, preferências
 │       ├── rules/
-│       │   ├── Board.java           # matriz 24x10, colisão, linhas, lock
-│       │   ├── Cell.java            # enum Vazio + 7 cores (ou null)
+│       │   ├── Board.java           # matriz 24x10, colisão, linhas
+│       │   ├── Cell.java            # enum EMPTY + 7 cores
 │       │   ├── PieceType.java       # I,O,T,S,Z,J,L
-│       │   ├── Rotation.java        # 0,R,2,L
-│       │   ├── Tetromino.java       # forma + estado de rotação + posição
+│       │   ├── Rotation.java        # R0,R,R2,L
+│       │   ├── Tetromino.java       # tipo + rotação + posição
 │       │   ├── ShapeCatalog.java    # matrizes 4x4 por peça/rotação (SRS)
-│       │   ├── SrsKickTable.java    # offsets de wall kick JLSTZ e I
+│       │   ├── SrsKickTable.java    # offsets de wall kick JLSTZ, I e 180°
 │       │   ├── BagRandomizer.java   # 7-bag com Random injetável
-│       │   ├── Scoring.java         # cálculo de pontos, nível, T-spin, combo
-│       │   ├── GameSession.java     # estado da partida (board, ativa, hold, fila)
-│       │   └── GameEvent.java       # eventos: LOCK, LINE_CLEAR, T_SPIN, GAME_OVER...
+│       │   ├── Scoring.java         # pontos, nível, T-spin, combo, B2B, perfect clear
+│       │   └── GameSession.java     # estado da partida (board, ativa, hold, fila, som)
 │       ├── game/
-│       │   ├── GameController.java  # comandos, DAS/ARR, gravidade, lock delay
+│       │   ├── GameController.java  # timestep fixo, DAS/ARR, gravidade, lock delay
 │       │   ├── GameState.java       # enum MENU, PLAYING, PAUSED, GAME_OVER, SETTINGS
-│       │   ├── InputConfig.java     # mapeamento de teclas + DAS/ARR
+│       │   ├── GameEvent.java       # eventos: MOVE, ROTATE, LOCK, LINE_CLEAR, ...
 │       │   └── EventBus.java        # listener simples de GameEvent
 │       └── view/
-│           ├── screens/
-│           │   ├── MenuScreen.java
-│           │   ├── GameScreen.java
-│           │   ├── PauseScreen.java
-│           │   ├── GameOverScreen.java
-│           │   └── SettingsScreen.java
-│           ├── render/
-│           │   ├── BoardRenderer.java    # grid, blocos, ghost, animação de linha
-│           │   ├── HudRenderer.java      # pontos, nível, linhas, hold, preview
-│           │   ├── ParticleSystem.java   # explosão ao limpar linhas (pool)
-│           │   └── Theme.java            # paleta guideline + estilos
-│           ├── input/
-│           │   ├── KeyboardInput.java    # polling de teclas + DAS/ARR
-│           │   └── TouchInput.java       # botões virtuais / gestos Android
-│           ├── audio/AudioManager.java   # Sound + Music com volumes configuráveis
-│           └── storage/SettingsStore.java# Preferences (recorde, volumes, teclas)
-├── desktop/src/main/java/.../DesktopLauncher.java   # LWJGL3, 1280x720
+│           └── screens/
+│               ├── MenuScreen.java      # tela inicial
+│               └── GameScreen.java      # tabuleiro, HUD, ghost, pausa/game over (overlay)
+│           # demais pacotes (render, input, audio, storage) previstos para Etapas 7-9
+├── desktop/src/main/java/.../DesktopLauncher.java   # LWJGL3, 600x800
 └── android/.../AndroidLauncher.java                  # orientação retrato/paisagem
 ```
 
@@ -106,14 +94,14 @@ tetris/
 ### 5.1 Tabuleiro (`Board`)
 - `Cell[][] cells` com dimensões `HEIGHT = 24`, `VISIBLE_HEIGHT = 20`, `WIDTH = 10`.
 - Linhas `0..3` são a zona de spawn (oculta); linhas `4..23` são visíveis.
-- `boolean collides(Tetromino piece)`: para cada bloco ocupado da matriz 4x4, verifica limites `x ∈ [0,9]`, `y < 24` e `cells[y][x] != null`.
+- `boolean collides(Tetromino piece)`: para cada bloco ocupado da matriz 4x4, verifica limites `x ∈ [0,9]`, `y ∈ [0,23]` e `cells[y][x] != EMPTY`.
 - `int clearFullLines()`: remove linhas completas de baixo para cima, devolve a quantidade; emite linhas removidas para animação.
 - `boolean isRowEmpty(int row)` e `int highestOccupiedRow()` para detecção de lock out / game over.
 
 ### 5.2 Formas e Rotação SRS
 - Cada peça é representada por uma matriz 4x4 (I e O usam submatrizes dentro de 4x4), com posição `(x, y)` no tabuleiro e `Rotation`.
 - Rotação horária: `R = (0,1,2,3)`, anti-horária: `L = (0,3,2,1)`, 180°: `(0,2)`.
-- Para cada transição `(from → to)`, tenta os 5 pares `(dx, dy)` da tabela correspondente (JLSTZ ou I). O primeiro que não colide é aplicado; se nenhum servir, a rotação falha.
+- Para cada transição `(from → to)`, tenta os 5 pares `(dx, dy)` da tabela correspondente (JLSTZ, I ou 180°; O usa `(0,0)`), convertendo o sinal de `y` para o tabuleiro em `SrsKickTable.convert`. O primeiro que não colide é aplicado; se nenhum servir, a rotação falha.
 - Tabelas oficiais SRS:
   - **JLSTZ** `0→R`: `(0,0), (-1,0), (-1,+1), (0,-2), (-1,-2)` (com `+y` para cima; ajustar sinal conforme origem do tabuleiro).
   - **I** `0→R`: `(0,0), (-2,0), (+1,0), (-2,-1), (+1,+2)`.
@@ -128,9 +116,9 @@ tetris/
 ### 5.4 Loop de Jogo (`GameController`)
 Executado a cada frame com `delta` fixo ou acumulador (`1/60s`):
 
-1. Processar entrada: DAS (Delayed Auto Shift) = 150 ms, ARR (Auto Repeat Rate) = 40 ms para movimento horizontal; soft drop = 20x gravidade.
+1. Processar entrada: movimento imediato ao pressionar `←`/`→`, depois DAS (Delayed Auto Shift) = 150 ms e ARR (Auto Repeat Rate) = 40 ms; soft drop = 10x gravidade.
 2. `gravityAccumulator += delta`; enquanto `>= gravityInterval(level)`: tentar mover peça para baixo; se falhar, iniciar/acumular lock delay.
-3. `lockTimer += delta` quando a peça está apoiada; se `lockTimer >= 500ms` ou `lockResets >= 15`: travar peça no tabuleiro.
+3. `lockTimer += delta` quando a peça está apoiada (detectado com `canMove(0,1)`, sem mutar); se `lockTimer >= 500ms`: travar peça no tabuleiro.
 4. Ao mover/rotacionar com sucesso enquanto apoiada: `lockResets++` e, se `< 15`, `lockTimer = 0`.
 5. Hard drop: mover até colidir, somar `2 * células`, travar imediatamente.
 6. Ao travar: detectar T-spin (3-corner rule para peça T com última ação de rotação), `clearFullLines()`, calcular pontuação, atualizar nível, gerar nova peça, verificar game over.
@@ -165,11 +153,11 @@ MENU ◄──► SETTINGS
 
 ## 7. Interface e Renderização (libGDX)
 
-- **Câmera:** `OrthographicCamera` + `FitViewport(720, 1280)`; `ScreenViewport` para UI ou layout por porcentagem para adaptar a telas variadas.
+- **Câmera:** `OrthographicCamera` + `FitViewport(560, 720)`; tabuleiro de 30x30 px lógicos por célula, painéis laterais de 114 px para HOLD e NEXT.
 - **Assets:** `TextureAtlas` gerado com `TexturePacker` (blocos com borda/bevel, sombra, partículas), `BitmapFont` (FreeType ou distância de campo) e `Skin` (scene2d.ui) para botões.
-- **Tabuleiro:** `BoardRenderer` desenha fundo gradeado (10x20), blocos 32x32 px lógicos, ghost com alpha 0.25, destaque de linhas completas por 150 ms antes de removê-las (encolhimento/flash), queda das linhas com easing.
+- **Tabuleiro:** `GameScreen` desenha fundo gradeado (10x20), blocos 30x30 px lógicos e ghost translúcido (alpha 0.16 + contorno 0.55, cor clara derivada da peça, desligado por padrão); destaque/animacao de linhas completas e queda com easing pendentes (Etapa 8).
 - **Paleta Guideline:** I `#00D8D8`, O `#F0F000`, T `#A000F0`, S `#00F000`, Z `#F00000`, J `#0000F0`, L `#F0A000`; fundo `#101018`, texto `#FFFFFF`.
-- **HUD:** pontuação (6 dígitos), nível, linhas, caixa *HOLD* (60x60) à esquerda e *NEXT* (5 peças) à direita; animação de pontuação flutuante em eventos de linha/T-spin.
+- **HUD:** pontuação, nível e linhas no painel esquerdo, *HOLD* acima e *NEXT* (5 mini-peças) no painel direito; animação de pontuação flutuante pendente (Etapa 8).
 - **Efeitos:** `ParticleSystem` com `Pool<Particle>` para explosão de blocos ao limpar linhas; screen shake breve em Tetris (4 linhas) e hard drop; sem efeitos que comprometam a leitura do tabuleiro.
 - **Scene2D:** `Stage` + `Skin` para menu, pausa, configurações e botões de toque, com `GestureDetector` para swipe (esquerda/direita/down) e tap (rotação).
 
@@ -220,13 +208,20 @@ Testes unitários JUnit 5 em `core/src/test/java` (sem libGDX):
 
 ## 13. Cronograma / Marcos
 
-| Fase | Entrega |
-|------|---------|
-| 1 | Setup Gradle + módulos + `Board`, `ShapeCatalog`, `BagRandomizer` + testes |
-| 2 | `SrsKickTable`, `GameSession`, `Scoring`, `GameController` + testes |
-| 3 | `GameScreen`, `BoardRenderer`, `HudRenderer`, `MenuScreen`, `PauseScreen`, `GameOverScreen` |
-| 4 | Input (teclado + touch), áudio, partículas, animações, `SettingsStore` |
-| 5 | Empacotamento desktop/Android, testes manuais, ajustes de balanceamento |
+| Etapa | Entrega | Status |
+|-------|---------|--------|
+| 0 | Setup Gradle + wrapper + launcher desktop + JUnit | ✅ `385c665` |
+| 1 | `Board`, `ShapeCatalog`, `Cell`, `PieceType`, `Rotation`, `Tetromino` + testes | ✅ `104e10b` |
+| 2 | `GameSession`, `GameScreen` (tabuleiro, queda, encaixe, linhas) | ✅ `d6e5b04` |
+| 3 | `SrsKickTable` + rotação SRS com wall kicks + testes | ✅ `65d8703` |
+| 4 | `BagRandomizer`, preview de 5, hold + testes | ✅ `bd69687` |
+| 5 | `GameController`, `GameState`, `GameEvent`, `EventBus`, ghost, pausa | ✅ `2f1b848` |
+| 6 | `Scoring` (T-spin, combo, B2B, perfect clear), níveis, HUD | ✅ `bdd8303` |
+| 7 | Telas dedicadas, fluxo e `SettingsStore` (recorde/configurações) | ⬜ Pendente |
+| 8 | Áudio, `TextureAtlas`, animações, partículas, screen shake | ⬜ Pendente |
+| 9 | Launcher Android, controles touch/gestos, APK | ⬜ Pendente |
+
+O detalhamento de cada etapa está em [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## 14. Critérios de Aceite
 
@@ -235,7 +230,8 @@ Testes unitários JUnit 5 em `core/src/test/java` (sem libGDX):
 - 7-bag sem repetição de peça antes de completar o ciclo.
 - Linhas completas removidas com pontuação e nível corretos; T-spin pontuado.
 - Hold bloqueado até a próxima peça; ghost piece sempre coincide com o hard drop.
-- Recorde preservado entre execuções; 60 FPS no desktop e Android.
+- [x] Rotação SRS, 7-bag, hold, ghost, pontuação, pausa e reinício validados por 47 testes JUnit.
+- [ ] Recorde preservado entre execuções; 60 FPS no desktop e Android (Etapas 7–9).
 - `./gradlew :core:test` passa 100%; sem imports de libGDX em `rules`.
 
 ## 15. Decisões de Design e Riscos

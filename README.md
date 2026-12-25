@@ -1,78 +1,77 @@
 # Tetris (Java + libGDX)
 
-Implementação de Tetris single-player em **Java 17** e **libGDX 1.12**, seguindo o *Tetris Guideline*: rotação **SRS** com wall kicks, randomizador **7-bag**, **hold**, **ghost piece**, **lock delay**, **T-spin**, combo e back-to-back.
+Implementação de Tetris single-player em **Java 17** e **libGDX 1.12**, seguindo o *Tetris Guideline*: rotação **SRS** com wall kicks, randomizador **7-bag**, **hold**, **ghost piece** (opcional), **lock delay**, **T-spin**, combo, back-to-back e perfect clear.
 
-> **Status do projeto:** fase de especificação e planejamento. Consulte [ESPECIFICACAO.md](ESPECIFICACAO.md) para os detalhes técnicos e [PLANEJAMENTO.md](PLANEJAMENTO.md) para o desenvolvimento dividido em etapas testáveis.
+> **Status:** etapas **0 a 6** concluídas e publicadas em `main`; etapas 7–9 pendentes. Consulte [PLANEJAMENTO.md](PLANEJAMENTO.md) para o que falta e [ESPECIFICACAO.md](ESPECIFICACAO.md) para a especificação técnica.
 
-## Funcionalidades planejadas
+## O que já funciona
 
-- Tabuleiro 10x20 (com 4 linhas ocultas de spawn) e fila de 5 próximas peças
-- 7 tetrominós (I, O, T, S, Z, J, L) com 4 estados de rotação SRS
-- Queda por gravidade progressiva, soft drop, hard drop e lock delay (500 ms / 15 resets)
-- Hold (1 peça por turno), ghost piece e animação de limpeza de linhas
-- Pontuação por linhas, T-spin, combo, back-to-back e perfect clear; nível a cada 10 linhas
-- Menu, pausa (inclusive ao perder foco), fim de jogo e reinício
-- Recorde, volumes e teclas configuráveis salvos localmente
-- Controles de teclado (desktop) e toque/gestos (Android)
-- Efeitos sonoros, música opcional e partículas
+- Tabuleiro 10x20 (4 linhas ocultas de spawn), viewport vertical 560x720 (janela desktop 600x800)
+- 7 tetrominós com 4 rotações SRS e wall kicks (JLSTZ, I, O e 180°)
+- Randomizador 7-bag, fila de 5 próximas peças e slot HOLD (1 troca por peça)
+- Gravidade progressiva por nível, soft drop (10x), hard drop e lock delay (500 ms / 15 resets)
+- DAS (150 ms) / ARR (40 ms) com movimento imediato ao pressionar
+- Ghost piece translúcido com contorno, desligado por padrão (`G` alterna)
+- Pontuação Guideline: linhas, drop, T-spin (3 cantos), combo, back-to-back e perfect clear; nível a cada 10 linhas
+- Pausa (`P`/`Esc`, também ao perder foco) com retomar/reiniciar/sair, game over e reinício
+- 47 testes JUnit 5 headless cobrindo `rules` e `game`
+
+## Ainda pendente
+
+- Telas dedicadas de Menu/Pausa/Game Over/Configurações e persistência de recorde, teclas, DAS/ARR e ghost (Etapa 7)
+- Áudio, `TextureAtlas`, animação de limpeza de linhas, partículas e screen shake (Etapa 8)
+- Módulo Android com controles touch/gestos e APK (Etapa 9)
 
 ## Requisitos
 
-- **JDK 17+**
-- **Gradle** (wrapper incluído após o setup do libGDX; `./gradlew` no Linux/macOS, `gradlew.bat` no Windows)
-- Para Android: **Android SDK** (API 24+, target 34)
+- **JDK 17+** (o projeto compila com JDK 17; no ambiente de desenvolvimento usou-se JDK 21)
+- Wrapper Gradle incluído (`./gradlew` no Linux/macOS, `gradlew.bat` no Windows)
+- Futuro: **Android SDK** (API 24+, target 34)
 
 ## Estrutura do projeto
 
 ```
 tetris/
 ├── ESPECIFICACAO.md      # especificação técnica completa
-├── PLANEJAMENTO.md       # etapas de desenvolvimento e critérios de aceite
-├── LEIAME.md             # este arquivo
+├── PLANEJAMENTO.md       # etapas de desenvolvimento e progresso
+├── README.md             # este arquivo
+├── build.gradle          # módulos core e desktop, dependências
 ├── core/                 # lógica e apresentação (plataforma-independente)
 │   ├── rules/            # regras puras Java (sem libGDX, testáveis headless)
-│   ├── game/             # controlador, estados e mapeamento de entrada
-│   └── view/             # screens, renderização, input, áudio e persistência
+│   ├── game/             # GameController, estados, eventos
+│   └── view/             # screens e renderização (ShapeRenderer + SpriteBatch)
 ├── desktop/              # launcher LWJGL3
-└── android/              # launcher Android
+└── assets/               # recursos (reservado para Etapa 8)
 ```
 
-## Como executar (após a implementação)
+## Como executar
 
 ```bash
-# Rodar no desktop
-./gradlew run
-
-# Rodar testes unitários das regras
-./gradlew :core:test
-
-# Gerar distribuição desktop (build/libs)
-./gradlew :desktop:dist
-
-# Gerar APK de debug para Android
-./gradlew :android:assembleDebug
+./gradlew run            # desktop (janela 600x800)
+./gradlew :core:test     # testes unitários (47 testes)
+./gradlew :desktop:dist  # distribuição desktop em desktop/build/libs
 ```
 
 No Windows, substitua `./gradlew` por `gradlew.bat`.
 
-## Controles (padrão)
+## Controles atuais
 
-| Ação | Teclado | Android |
-|------|---------|---------|
-| Mover | `←` / `→` | swipe horizontal ou botões |
-| Rotacionar horário | `↑` / `X` | tap ou botão `↻` |
-| Rotacionar anti-horário | `Z` | botão `↺` |
-| Soft drop | `↓` | swipe para baixo |
-| Hard drop | `Espaço` | swipe rápido para baixo |
-| Hold | `C` / `Shift` | botão `HOLD` |
-| Pausa | `Esc` / `P` | botão `II` |
-| Reiniciar | `R` (no fim de jogo) | botão `Reiniciar` |
-
-Teclas e tempos de repetição (DAS/ARR) podem ser alterados em *Configurações*.
+| Ação | Teclado |
+|------|---------|
+| Mover (toque imediato + repetição DAS/ARR) | `←` / `→` |
+| Rotacionar horário | `↑` / `X` |
+| Rotacionar anti-horário | `Z` |
+| Soft drop | `↓` |
+| Hard drop | `Espaço` |
+| Hold | `C` / `Shift` |
+| Ligar/desligar peça fantasma | `G` (padrão: desligada) |
+| Pausar / retomar | `P` / `Esc` |
+| Reiniciar (pausa ou game over) | `R` |
+| Sair para o menu principal | `M` |
 
 ## Testes
 
-Os testes JUnit 5 ficam em `core/src/test/java` e cobrem 7-bag, tabelas de wall kick SRS, colisão e limpeza de linhas do tabuleiro, pontuação e fluxo do controlador. O pacote `rules` não depende de libGDX, permitindo executá-los sem GPU ou dispositivo.
+Os testes JUnit 5 ficam em `core/src/test/java` (`rules` e `game`) e cobrem colisão/linhas, 7-bag, SRS e wall kicks, hold/preview, pontuação/T-spin, DAS/ARR, gravidade, lock delay, ghost e pausa. O pacote `rules` não depende de libGDX, permitindo executá-los sem GPU.
 
 ## Licença
 

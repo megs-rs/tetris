@@ -2,25 +2,27 @@
 
 Cada etapa termina em um **ponto verificável**: ou com testes automatizados passando, ou com algo executável para testar na tela. Não avance para a próxima etapa enquanto os critérios de aceite da atual não forem satisfeitos.
 
+**Progresso atual:** etapas **0–6 concluídas** (47 testes JUnit passando); etapas **7–9 pendentes**.
+
 **Rotina de verificação de toda etapa:**
 ```bash
 ./gradlew :core:test     # regras puras Java (headless)
 ./gradlew run            # executar no desktop
 ```
-Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setup`, `etapa-1-board`).
+Checkpoints em `main`: `385c665` (Etapa 0) até `4b93db1` (correção de entrada).
 
-| Etapa | Nome | O que dá para testar ao final |
-|-------|------|-------------------------------|
-| 0 | Setup do projeto | Janela libGDX abre com `./gradlew run`; JUnit roda |
-| 1 | Modelo e tabuleiro | Testes de colisão, spawn e armazenamento de blocos |
-| 2 | Primeira tela jogável | Peça cai, encaixa e linhas completas somem na tela |
-| 3 | Rotação SRS | Girar com wall kicks em paredes, chão e pilhas |
-| 4 | 7-bag, Preview e Hold | Fila de próximas e troca de peça funcionando |
-| 5 | Controles e ciclo de jogo | DAS/ARR, soft/hard drop, lock delay, ghost, pausa, game over |
-| 6 | Pontuação e níveis | HUD com pontos, linhas, nível, T-spin e combo |
-| 7 | Telas e persistência | Menu, Pausa, Game Over, Configurações, recorde salvo |
-| 8 | Polimento visual/áudio | Animações, partículas, som, 60 FPS estáveis |
-| 9 | Android | APK instalável, controles touch e gestos |
+| Etapa | Status | Nome | O que dá para testar ao final |
+|-------|--------|------|-------------------------------|
+| 0 | ✅ | Setup do projeto | Janela libGDX abre com `./gradlew run`; JUnit roda |
+| 1 | ✅ | Modelo e tabuleiro | Testes de colisão, spawn e armazenamento de blocos |
+| 2 | ✅ | Primeira tela jogável | Peça cai, encaixa e linhas completas somem na tela |
+| 3 | ✅ | Rotação SRS | Girar com wall kicks em paredes, chão e pilhas |
+| 4 | ✅ | 7-bag, Preview e Hold | Fila de próximas e troca de peça funcionando |
+| 5 | ✅ | Controles e ciclo de jogo | DAS/ARR, soft/hard drop, lock delay, ghost, pausa, game over |
+| 6 | ✅ | Pontuação e níveis | HUD com pontos, linhas, nível, T-spin e combo |
+| 7 | ⬜ | Telas e persistência | Menu, Pausa, Game Over, Configurações, recorde salvo |
+| 8 | ⬜ | Polimento visual/áudio | Animações, partículas, som, 60 FPS estáveis |
+| 9 | ⬜ | Android | APK instalável, controles touch e gestos |
 
 ---
 
@@ -36,10 +38,10 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 - Dependência `junit-jupiter:5.10` no `core`
 
 **Checklist:**
-- [ ] Configurar `sourceCompatibility = 17` e versão `gdx:1.12.1`
-- [ ] `TetrisGame.create()` instancia a tela inicial; `resize()` atualiza o viewport
-- [ ] `dispose()` libera `SpriteBatch`/`BitmapFont`
-- [ ] Adicionar um teste JUnit trivial para validar o runner
+- [x] Configurar `sourceCompatibility = 17` e versão `gdx:1.12.1`
+- [x] `TetrisGame.create()` instancia a tela inicial; `resize()` atualiza o viewport
+- [x] `dispose()` libera `SpriteBatch`/`BitmapFont`
+- [x] Adicionar um teste JUnit trivial para validar o runner
 
 **Como testar:** `./gradlew run` abre a janela sem erros no console; `./gradlew :core:test` passa.
 
@@ -58,9 +60,9 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 - `Board.java` (`24x10`, `collides(Tetromino)`, `place(Tetromino)`, `clearFullLines()`, `isRowEmpty`, `highestOccupiedRow`)
 
 **Checklist:**
-- [ ] Nenhum `import com.badlogic.gdx.*` em `rules/`
-- [ ] `Random` injetável onde houver aleatoriedade
-- [ ] Testes em `core/src/test/java`: colisão nas 4 bordas, sobreposição com blocos, spawn centralizado, limpeza de 1 a 4 linhas e deslocamento das linhas superiores
+- [x] Nenhum `import com.badlogic.gdx.*` em `rules/`
+- [x] `Random` injetável onde houver aleatoriedade
+- [x] Testes em `core/src/test/java`: colisão nas 4 bordas, sobreposição com blocos, spawn centralizado, limpeza de 1 a 4 linhas e deslocamento das linhas superiores
 
 **Como testar:** `./gradlew :core:test` — todos os testes de `Board` e `ShapeCatalog` passam.
 
@@ -76,13 +78,13 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 - `GameScreen.java` (renderiza tabuleiro com `ShapeRenderer` ou texturas provisórias coloridas)
 - `GameSession.java` (peça ativa, tabuleiro, spawn da próxima peça — randomização simples por enquanto, substituída na Etapa 4)
 - Gravidade fixa (ex.: 1 queda/segundo), movimento horizontal esquerda/direita, encaixe ao tocar no chão e limpeza de linhas
-- `KeyboardInput.java` mínimo (←, →, ↓)
+- Entrada direta em `GameScreen` (←, →, ↓)
 
 **Checklist:**
-- [ ] `OrthographicCamera` + `FitViewport` configurados
-- [ ] Tabuleiro 10x20 desenhado com grade e blocos coloridos por peça
-- [ ] Ao encaixar, nova peça nasce no topo; ao completar linha, ela desaparece
-- [ ] Tecla `Esc` ou fechar janela encerra sem erro
+- [x] `OrthographicCamera` + `FitViewport` configurados
+- [x] Tabuleiro 10x20 desenhado com grade e blocos coloridos por peça
+- [x] Ao encaixar, nova peça nasce no topo; ao completar linha, ela desaparece
+- [x] Tecla `Esc` ou fechar janela encerra sem erro
 
 **Como testar:** `./gradlew run`, jogar: mover peças, deixar cair, completar uma linha horizontal, observar a remoção.
 
@@ -97,12 +99,12 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 **Entregas:**
 - `ShapeCatalog.java` completo (4 rotações para as 7 peças)
 - `SrsKickTable.java` (tabelas JLSTZ e I, todas as 8 transições, com conversão documentada de `+y` para cima ↔ índice de linha)
-- `GameSession.rotate(rotationDirection)` aplicando a primeira kick válida
+- `GameSession.tryRotateClockwise()` / `tryRotateCounterClockwise()` aplicando a primeira kick válida
 
 **Checklist:**
-- [ ] Rotação horária (↑/X) e anti-horária (Z)
-- [ ] Testes unitários: 4 rotações de cada peça volta ao estado inicial após 4 giros; wall kick na parede esquerda/direita/chão; rotação bloqueada quando cercada por blocos
-- [ ] Atenção ao sinal de `y` entre a tabela SRS e a matriz do tabuleiro
+- [x] Rotação horária (↑/X) e anti-horária (Z)
+- [x] Testes unitários: 4 rotações de cada peça volta ao estado inicial após 4 giros; wall kick na parede esquerda/direita/chão; rotação bloqueada quando cercada por blocos
+- [x] Atenção ao sinal de `y` entre a tabela SRS e a matriz do tabuleiro
 
 **Como testar:** `./gradlew :core:test` para kicks; `./gradlew run` e girar peça colada na parede, no chão e dentro de um poço de 1 célula (teste clássico do T-spin).
 
@@ -117,14 +119,14 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 **Entregas:**
 - `BagRandomizer.java` com `Random` injetável
 - `GameSession` com fila de 5 próximas peças e slot de `hold`
-- Renderização da caixa `NEXT` (5 peças) e `HOLD` no `HudRenderer.java`
+- Renderização da caixa `NEXT` (5 peças) e `HOLD` no HUD em `GameScreen`
 - Teclas `C`/`Shift` para hold
 
 **Checklist:**
-- [ ] Testes: cada ciclo de 7 chamadas contém exatamente uma de cada peça; seed fixa gera sequência reproduzível
-- [ ] Hold permitido apenas 1x por peça, liberado após o próximo encaixe
-- [ ] Peça recolocada do hold volta na rotação inicial e no spawn
-- [ ] Tentar dar hold com o slot já usado não consome a peça
+- [x] Testes: cada ciclo de 7 chamadas contém exatamente uma de cada peça; seed fixa gera sequência reproduzível
+- [x] Hold permitido apenas 1x por peça, liberado após o próximo encaixe
+- [x] Peça recolocada do hold volta na rotação inicial e no spawn
+- [x] Tentar dar hold com o slot já usado não consome a peça
 
 **Como testar:** `./gradlew :core:test`; no jogo, conferir a fila de 5 peças contra a ordem em que aparecem e testar hold repetido (deve ser ignorado).
 
@@ -138,15 +140,15 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 
 **Entregas:**
 - `GameController.java` com timestep fixo (acumulador `1/60s`), DAS (150 ms) / ARR (40 ms), soft drop, hard drop, lock delay (500 ms / 15 resets)
-- Ghost piece no `BoardRenderer.java`
+- Ghost piece translúcido em `GameScreen` (desligado por padrão, `G` alterna)
 - Detecção de **block out** e **lock out** → `GameEvent.GAME_OVER`
 - Pausa (`Esc`/`P`) e pausa automática ao perder foco (`pause()` no `TetrisGame`)
 - `EventBus.java` + `GameEvent.java` (eventos para áudio/efeitos nas etapas seguintes)
 
 **Checklist:**
-- [ ] Testes unitários: acumulador de gravidade, contagem de resets de lock delay, hard drop calcula distância correta, game over ao spawn bloqueado
-- [ ] Movimentação repetida com DAS/ARR consistente em 60 FPS e em FPS baixos
-- [ ] Ghost piece coincide exatamente com a posição do hard drop
+- [x] Testes unitários: acumulador de gravidade, contagem de resets de lock delay, hard drop calcula distância correta, game over ao spawn bloqueado
+- [x] Movimentação repetida com DAS/ARR consistente em 60 FPS e em FPS baixos
+- [x] Ghost piece coincide exatamente com a posição do hard drop
 
 **Como testar:** `./gradlew :core:test`; no jogo: segurar ←/→ (deve repetir suavemente), segurar ↓, apertar Espaço, empilhar até o topo (game over), pausar e retomar.
 
@@ -161,12 +163,12 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 **Entregas:**
 - `Scoring.java`: linhas (100/300/500/800 × nível), soft/hard drop, T-spin (3-corner rule + última ação de rotação), combo, back-to-back, perfect clear, nível = 1 + linhas/10
 - Tabela de gravidade por nível no `GameController`
-- `HudRenderer.java`: pontuação, linhas, nível, feedback flutuante de pontos
+- HUD em `GameScreen`: pontuação, linhas e nível (feedback flutuante fica para a Etapa 8)
 
 **Checklist:**
-- [ ] Testes unitários para cada linha da tabela de pontuação, incluindo combos e back-to-back
-- [ ] Teste de detecção de T-spin (com e sem última rotação, 2 vs 3 cantos)
-- [ ] Gravidade aumenta visivelmente a partir do nível 2 (10 linhas)
+- [x] Testes unitários para cada linha da tabela de pontuação, incluindo combos e back-to-back
+- [x] Teste de detecção de T-spin (com e sem última rotação, 2 vs 3 cantos)
+- [x] Gravidade aumenta visivelmente a partir do nível 2 (10 linhas)
 
 **Como testar:** `./gradlew :core:test`; no jogo, completar 10 linhas e conferir nível 2 e pontuação esperada na tela.
 
@@ -231,7 +233,7 @@ Sugestão: faça um commit/checkpoint ao concluir cada etapa (ex.: `etapa-0-setu
 - [ ] Testar em emulador e/ou dispositivo físico com sistemas de 32/64 bits
 - [ ] Pausa automática ao alternar app/minimizar
 - [ ] Controles touch sem conflito com gestos do sistema
-- [ ] Atualizar `LEIAME.md` com instruções reais de build e status final
+- [ ] Atualizar `README.md` com instruções reais de build e status final
 
 **Como testar:** instalar APK, jogar partida completa, rotacionar o dispositivo, fechar e reabrir conferindo recorde.
 
