@@ -79,11 +79,11 @@ public class GameScreen extends ScreenAdapter {
             return;
         }
         if (controller.getState() == GameState.PAUSED) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.P)) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.P) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 controller.resume();
             } else if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 game.setScreen(new GameScreen(game));
-            } else if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
                 game.setScreen(new MenuScreen(game));
             }
             return;
