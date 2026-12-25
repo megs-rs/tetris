@@ -11,7 +11,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.example.tetris.TetrisGame;
 
 public class MenuScreen extends ScreenAdapter {
-    public static final float WORLD_WIDTH = 1280f;
+    public static final float WORLD_WIDTH = 560f;
     public static final float WORLD_HEIGHT = 720f;
 
     private final TetrisGame game;
@@ -39,10 +39,10 @@ public class MenuScreen extends ScreenAdapter {
         game.getBatch().begin();
         game.getFont().setColor(Color.WHITE);
         game.getFont().getData().setScale(4f);
-        game.getFont().draw(game.getBatch(), "TETRIS", 480f, 470f);
-        game.getFont().getData().setScale(2f);
-        game.getFont().draw(game.getBatch(), "ENTER: jogar", 500f, 360f);
-        game.getFont().draw(game.getBatch(), "ESC: sair", 530f, 300f);
+        game.getFont().draw(game.getBatch(), "TETRIS", 150f, 470f);
+        game.getFont().getData().setScale(1.8f);
+        game.getFont().draw(game.getBatch(), "ENTER: jogar", 185f, 360f);
+        game.getFont().draw(game.getBatch(), "ESC: sair", 210f, 300f);
         game.getBatch().end();
     }
 

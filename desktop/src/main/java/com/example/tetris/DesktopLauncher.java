@@ -7,7 +7,7 @@ public class DesktopLauncher {
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Tetris");
-        config.setWindowedMode(1280, 720);
+        config.setWindowedMode(600, 800);
         config.useVsync(true);
         config.setForegroundFPS(60);
         new Lwjgl3Application(new TetrisGame(), config);

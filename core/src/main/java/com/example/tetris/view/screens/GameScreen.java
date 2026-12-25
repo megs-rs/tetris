@@ -17,11 +17,15 @@ import com.example.tetris.rules.ShapeCatalog;
 import com.example.tetris.rules.Tetromino;
 
 public class GameScreen extends ScreenAdapter {
-    public static final float WORLD_WIDTH = 1280f;
+    public static final float WORLD_WIDTH = 560f;
     public static final float WORLD_HEIGHT = 720f;
-    private static final float CELL = 32f;
-    private static final float BOARD_X = 480f;
+    private static final float CELL = 30f;
+    private static final float BOARD_W = Board.WIDTH * CELL;
+    private static final float BOARD_H = Board.VISIBLE_HEIGHT * CELL;
+    private static final float BOARD_X = 130f;
     private static final float BOARD_Y = 40f;
+    private static final float SIDE_LEFT = BOARD_X;
+    private static final float SIDE_RIGHT = WORLD_WIDTH - (BOARD_X + BOARD_W);
     private static final float GRAVITY_SECONDS = 1.0f;
 
     private final TetrisGame game;
@@ -52,6 +56,7 @@ public class GameScreen extends ScreenAdapter {
         camera.update();
         shapes.setProjectionMatrix(camera.combined);
 
+        drawPanels();
         drawBoardBackground();
         drawPlacedBlocks();
         drawCurrentPiece();
@@ -88,10 +93,25 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
+    private void drawPanels() {
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.09f, 0.09f, 0.13f, 1f);
+        shapes.rect(8, BOARD_Y, SIDE_LEFT - 16, BOARD_H);
+        shapes.rect(BOARD_X + BOARD_W + 8, BOARD_Y, SIDE_RIGHT - 16, BOARD_H);
+        shapes.end();
+
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        shapes.setColor(0.25f, 0.25f, 0.32f, 1f);
+        shapes.rect(8, BOARD_Y, SIDE_LEFT - 16, BOARD_H);
+        shapes.rect(BOARD_X + BOARD_W + 8, BOARD_Y, SIDE_RIGHT - 16, BOARD_H);
+        shapes.rect(BOARD_X, BOARD_Y, BOARD_W, BOARD_H);
+        shapes.end();
+    }
+
     private void drawBoardBackground() {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.1f, 0.1f, 0.14f, 1f);
-        shapes.rect(BOARD_X, BOARD_Y, Board.WIDTH * CELL, Board.VISIBLE_HEIGHT * CELL);
+        shapes.rect(BOARD_X, BOARD_Y, BOARD_W, BOARD_H);
         shapes.end();
     }
 
@@ -148,14 +168,14 @@ public class GameScreen extends ScreenAdapter {
 
     private void drawGrid() {
         shapes.begin(ShapeRenderer.ShapeType.Line);
-        shapes.setColor(0.22f, 0.22f, 0.28f, 1f);
+        shapes.setColor(0.20f, 0.20f, 0.26f, 1f);
         for (int c = 0; c <= Board.WIDTH; c++) {
             float x = BOARD_X + c * CELL;
-            shapes.line(x, BOARD_Y, x, BOARD_Y + Board.VISIBLE_HEIGHT * CELL);
+            shapes.line(x, BOARD_Y, x, BOARD_Y + BOARD_H);
         }
         for (int r = 0; r <= Board.VISIBLE_HEIGHT; r++) {
             float y = BOARD_Y + r * CELL;
-            shapes.line(BOARD_X, y, BOARD_X + Board.WIDTH * CELL, y);
+            shapes.line(BOARD_X, y, BOARD_X + BOARD_W, y);
         }
         shapes.end();
     }
@@ -164,17 +184,33 @@ public class GameScreen extends ScreenAdapter {
         game.getBatch().setProjectionMatrix(camera.combined);
         game.getBatch().begin();
         game.getFont().setColor(Color.WHITE);
-        game.getFont().getData().setScale(1.6f);
-        game.getFont().draw(game.getBatch(), "TETRIS", BOARD_X + 90, BOARD_Y + Board.VISIBLE_HEIGHT * CELL + 50);
-        game.getFont().getData().setScale(1.0f);
-        game.getFont().draw(game.getBatch(), "Setas: mover  Baixo: acelerar", 60f, 180f);
-        game.getFont().draw(game.getBatch(), "ESC: menu", 60f, 150f);
+
+        game.getFont().getData().setScale(1.4f);
+        game.getFont().draw(game.getBatch(), "TETRIS", BOARD_X + 95, WORLD_HEIGHT - 18);
+
+        game.getFont().getData().setScale(0.9f);
+        game.getFont().draw(game.getBatch(), "HOLD", 18, BOARD_Y + BOARD_H - 10);
+        game.getFont().draw(game.getBatch(), "NEXT", BOARD_X + BOARD_W + 18, BOARD_Y + BOARD_H - 10);
+
+        game.getFont().setColor(new Color(0.8f, 0.8f, 0.85f, 1f));
+        game.getFont().draw(game.getBatch(), "PONTOS", 14, BOARD_Y + 230);
+        game.getFont().draw(game.getBatch(), "0", 14, BOARD_Y + 210);
+        game.getFont().draw(game.getBatch(), "NIVEL", 14, BOARD_Y + 160);
+        game.getFont().draw(game.getBatch(), "1", 14, BOARD_Y + 140);
+        game.getFont().draw(game.getBatch(), "LINHAS", 14, BOARD_Y + 90);
+        game.getFont().draw(game.getBatch(), "0", 14, BOARD_Y + 70);
+
+        game.getFont().setColor(new Color(0.65f, 0.65f, 0.72f, 1f));
+        game.getFont().draw(game.getBatch(), "<- -> mover", 14, 50);
+        game.getFont().draw(game.getBatch(), "Baixo: cair", 14, 32);
+        game.getFont().draw(game.getBatch(), "ESC: menu", 14, 14);
+
         if (session.isGameOver()) {
             game.getFont().setColor(Color.RED);
-            game.getFont().getData().setScale(1.4f);
-            game.getFont().draw(game.getBatch(), "GAME OVER", BOARD_X + 70, 420f);
+            game.getFont().getData().setScale(1.6f);
+            game.getFont().draw(game.getBatch(), "GAME OVER", BOARD_X + 40, BOARD_Y + BOARD_H / 2f + 30);
             game.getFont().getData().setScale(1.0f);
-            game.getFont().draw(game.getBatch(), "R ou ENTER: reiniciar", BOARD_X + 40, 380f);
+            game.getFont().draw(game.getBatch(), "R / ENTER: reiniciar", BOARD_X + 55, BOARD_Y + BOARD_H / 2f - 10);
         }
         game.getBatch().end();
     }
