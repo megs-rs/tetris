@@ -36,7 +36,7 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes;
     private final GameController controller;
     private final GameSession session;
-    private boolean ghostEnabled = true;
+    private boolean ghostEnabled = false;
 
     public GameScreen(TetrisGame game) {
         this.game = game;
@@ -70,28 +70,26 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void handleInput(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
-            game.setScreen(new MenuScreen(game));
-            return;
-        }
         if (controller.getState() == GameState.GAME_OVER) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.R) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
                 game.setScreen(new GameScreen(game));
-            }
-            return;
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.P) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            if (controller.getState() == GameState.PAUSED) {
-                controller.resume();
-            } else {
-                controller.pause();
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+                game.setScreen(new MenuScreen(game));
             }
             return;
         }
         if (controller.getState() == GameState.PAUSED) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.P)) {
+                controller.resume();
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 game.setScreen(new GameScreen(game));
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+                game.setScreen(new MenuScreen(game));
             }
+            return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.P) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            controller.pause();
             return;
         }
 
@@ -333,6 +331,7 @@ public class GameScreen extends ScreenAdapter {
             game.getFont().getData().setScale(1.0f);
             game.getFont().draw(game.getBatch(), "P/ESC: retomar", BOARD_X + 50, BOARD_Y + BOARD_H / 2f - 10);
             game.getFont().draw(game.getBatch(), "R: reiniciar", BOARD_X + 60, BOARD_Y + BOARD_H / 2f - 40);
+            game.getFont().draw(game.getBatch(), "M / ESC: sair", BOARD_X + 45, BOARD_Y + BOARD_H / 2f - 70);
         }
         if (session.isGameOver()) {
             game.getFont().setColor(Color.RED);
