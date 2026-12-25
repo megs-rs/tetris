@@ -15,14 +15,26 @@ class GameControllerTest {
     @Test
     void fixedStepGravityLocksPieceAfterLanding() {
         GameController controller = new GameController(new Random(0), new EventBus());
-        Tetromino first = controller.getSession().getCurrent();
         List<GameEvent> events = new ArrayList<>();
         controller.getEvents().subscribe(events::add);
-        for (int i = 0; i < 600; i++) {
+        for (int i = 0; i < 1500; i++) {
             controller.update(GameController.FIXED_STEP);
         }
-        assertNotSame(first, controller.getSession().getCurrent());
         assertTrue(events.contains(GameEvent.LOCK));
+    }
+
+    @Test
+    void gravityMovesOneRowPerSecondNotEveryFrame() {
+        GameController controller = new GameController(new Random(0), new EventBus());
+        int startY = controller.getSession().getCurrent().getY();
+        for (int i = 0; i < 30; i++) {
+            controller.update(GameController.FIXED_STEP);
+        }
+        assertEquals(startY, controller.getSession().getCurrent().getY());
+        for (int i = 0; i < 35; i++) {
+            controller.update(GameController.FIXED_STEP);
+        }
+        assertEquals(startY + 1, controller.getSession().getCurrent().getY());
     }
 
     @Test

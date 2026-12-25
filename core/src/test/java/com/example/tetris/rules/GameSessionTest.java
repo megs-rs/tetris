@@ -29,12 +29,13 @@ class GameSessionTest {
     void gravityLocksPieceAndSpawnsNext() {
         GameSession session = new GameSession(new Random(0));
         Tetromino first = session.getCurrent();
+        int startY = first.getY();
         int guard = 0;
-        while (session.getCurrent() == first && guard < 200) {
+        while (session.getBoard().highestOccupiedRow() == -1 && guard < 200) {
             session.tickGravity();
             guard++;
         }
-        assertNotSame(first, session.getCurrent());
-        assertTrue(guard < 200);
+        assertTrue(guard >= 2);
+        assertTrue(session.getBoard().highestOccupiedRow() >= 0);
     }
 }

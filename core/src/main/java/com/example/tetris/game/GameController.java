@@ -149,7 +149,7 @@ public class GameController {
                 break;
             }
         }
-        if (!grounded && !session.tryMove(0, 1)) {
+        if (!grounded && !session.canMove(0, 1)) {
             grounded = true;
             gravityTimer = 0f;
         }

@@ -93,16 +93,20 @@ public class GameSession {
         }
     }
 
-    public boolean tryMove(int dx, int dy) {
+    public boolean canMove(int dx, int dy) {
         if (gameOver || current == null) {
             return false;
         }
         Tetromino moved = current.copy();
         moved.move(dx, dy);
-        if (board.collides(moved)) {
+        return !board.collides(moved);
+    }
+
+    public boolean tryMove(int dx, int dy) {
+        if (!canMove(dx, dy)) {
             return false;
         }
-        current = moved;
+        current.move(dx, dy);
         return true;
     }
 
