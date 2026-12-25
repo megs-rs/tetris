@@ -1,0 +1,204 @@
+package com.example.tetris.view.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import com.example.tetris.TetrisGame;
+import com.example.tetris.rules.Board;
+import com.example.tetris.rules.Cell;
+import com.example.tetris.rules.GameSession;
+import com.example.tetris.rules.ShapeCatalog;
+import com.example.tetris.rules.Tetromino;
+
+public class GameScreen extends ScreenAdapter {
+    public static final float WORLD_WIDTH = 1280f;
+    public static final float WORLD_HEIGHT = 720f;
+    private static final float CELL = 32f;
+    private static final float BOARD_X = 480f;
+    private static final float BOARD_Y = 40f;
+    private static final float GRAVITY_SECONDS = 1.0f;
+
+    private final TetrisGame game;
+    private final OrthographicCamera camera;
+    private final Viewport viewport;
+    private final ShapeRenderer shapes;
+    private final GameSession session;
+    private float gravityTimer;
+
+    public GameScreen(TetrisGame game) {
+        this.game = game;
+        this.camera = new OrthographicCamera();
+        this.viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+        this.camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0f);
+        this.camera.update();
+        this.shapes = new ShapeRenderer();
+        this.session = new GameSession();
+        this.gravityTimer = 0f;
+    }
+
+    @Override
+    public void render(float delta) {
+        handleInput(delta);
+
+        Gdx.gl.glClearColor(0.06f, 0.06f, 0.09f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        camera.update();
+        shapes.setProjectionMatrix(camera.combined);
+
+        drawBoardBackground();
+        drawPlacedBlocks();
+        drawCurrentPiece();
+        drawGrid();
+        drawHud();
+    }
+
+    private void handleInput(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.setScreen(new MenuScreen(game));
+            return;
+        }
+        if (session.isGameOver()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.R) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                game.setScreen(new GameScreen(game));
+            }
+            return;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) {
+            session.tryMove(-1, 0);
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
+            session.tryMove(1, 0);
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            gravityTimer += delta * 10f;
+        }
+
+        gravityTimer += delta;
+        while (gravityTimer >= GRAVITY_SECONDS) {
+            gravityTimer -= GRAVITY_SECONDS;
+            session.tickGravity();
+        }
+    }
+
+    private void drawBoardBackground() {
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.1f, 0.1f, 0.14f, 1f);
+        shapes.rect(BOARD_X, BOARD_Y, Board.WIDTH * CELL, Board.VISIBLE_HEIGHT * CELL);
+        shapes.end();
+    }
+
+    private void drawPlacedBlocks() {
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        Board board = session.getBoard();
+        for (int row = Board.HIDDEN_ROWS; row < Board.HEIGHT; row++) {
+            for (int col = 0; col < Board.WIDTH; col++) {
+                Cell cell = board.get(row, col);
+                if (cell == null || cell.isEmpty()) {
+                    continue;
+                }
+                drawCell(col, row, colorFor(cell));
+            }
+        }
+        shapes.end();
+    }
+
+    private void drawCurrentPiece() {
+        Tetromino current = session.getCurrent();
+        if (current == null || session.isGameOver()) {
+            return;
+        }
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        int[][] mask = ShapeCatalog.mask(current.getType(), current.getRotation());
+        Color color = colorFor(Cell.fromPiece(current.getType()));
+        for (int mr = 0; mr < mask.length; mr++) {
+            for (int mc = 0; mc < mask[mr].length; mc++) {
+                if (mask[mr][mc] == 0) {
+                    continue;
+                }
+                int row = current.getY() + mr;
+                int col = current.getX() + mc;
+                if (row < Board.HIDDEN_ROWS) {
+                    continue;
+                }
+                drawCell(col, row, color);
+            }
+        }
+        shapes.end();
+    }
+
+    private void drawCell(int col, int row, Color color) {
+        float x = BOARD_X + col * CELL;
+        float y = boardYForRow(row);
+        shapes.setColor(color);
+        shapes.rect(x + 1, y + 1, CELL - 2, CELL - 2);
+    }
+
+    private float boardYForRow(int row) {
+        int visibleRow = row - Board.HIDDEN_ROWS;
+        return BOARD_Y + (Board.VISIBLE_HEIGHT - 1 - visibleRow) * CELL;
+    }
+
+    private void drawGrid() {
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        shapes.setColor(0.22f, 0.22f, 0.28f, 1f);
+        for (int c = 0; c <= Board.WIDTH; c++) {
+            float x = BOARD_X + c * CELL;
+            shapes.line(x, BOARD_Y, x, BOARD_Y + Board.VISIBLE_HEIGHT * CELL);
+        }
+        for (int r = 0; r <= Board.VISIBLE_HEIGHT; r++) {
+            float y = BOARD_Y + r * CELL;
+            shapes.line(BOARD_X, y, BOARD_X + Board.WIDTH * CELL, y);
+        }
+        shapes.end();
+    }
+
+    private void drawHud() {
+        game.getBatch().setProjectionMatrix(camera.combined);
+        game.getBatch().begin();
+        game.getFont().setColor(Color.WHITE);
+        game.getFont().getData().setScale(1.6f);
+        game.getFont().draw(game.getBatch(), "TETRIS", BOARD_X + 90, BOARD_Y + Board.VISIBLE_HEIGHT * CELL + 50);
+        game.getFont().getData().setScale(1.0f);
+        game.getFont().draw(game.getBatch(), "Setas: mover  Baixo: acelerar", 60f, 180f);
+        game.getFont().draw(game.getBatch(), "ESC: menu", 60f, 150f);
+        if (session.isGameOver()) {
+            game.getFont().setColor(Color.RED);
+            game.getFont().getData().setScale(1.4f);
+            game.getFont().draw(game.getBatch(), "GAME OVER", BOARD_X + 70, 420f);
+            game.getFont().getData().setScale(1.0f);
+            game.getFont().draw(game.getBatch(), "R ou ENTER: reiniciar", BOARD_X + 40, 380f);
+        }
+        game.getBatch().end();
+    }
+
+    private Color colorFor(Cell cell) {
+        return switch (cell) {
+            case I -> new Color(0x00d8d8ff);
+            case O -> new Color(0xf0f000ff);
+            case T -> new Color(0xa000f0ff);
+            case S -> new Color(0x00f000ff);
+            case Z -> new Color(0xf00000ff);
+            case J -> new Color(0x0000f0ff);
+            case L -> new Color(0xf0a000ff);
+            case EMPTY -> Color.DARK_GRAY;
+        };
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
+    }
+
+    @Override
+    public void dispose() {
+        shapes.dispose();
+    }
+}

@@ -41,12 +41,16 @@ public class MenuScreen extends ScreenAdapter {
         game.getFont().getData().setScale(4f);
         game.getFont().draw(game.getBatch(), "TETRIS", 480f, 470f);
         game.getFont().getData().setScale(2f);
-        game.getFont().draw(game.getBatch(), "Etapa 0 - Setup OK", 450f, 360f);
-        game.getFont().draw(game.getBatch(), "Pressione ESC para sair", 430f, 290f);
+        game.getFont().draw(game.getBatch(), "ENTER: jogar", 500f, 360f);
+        game.getFont().draw(game.getBatch(), "ESC: sair", 530f, 300f);
         game.getBatch().end();
     }
 
     private void handleInput() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            game.setScreen(new GameScreen(game));
+            return;
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
         }
