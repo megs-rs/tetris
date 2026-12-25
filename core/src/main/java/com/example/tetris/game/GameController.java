@@ -65,6 +65,10 @@ public class GameController {
             this.horizontalDirection = direction;
             horizontalTimer = 0f;
             horizontalRepeating = false;
+            if (direction != 0 && session.tryMove(direction, 0)) {
+                onPieceAdjusted();
+                events.emit(GameEvent.MOVE);
+            }
         }
     }
 

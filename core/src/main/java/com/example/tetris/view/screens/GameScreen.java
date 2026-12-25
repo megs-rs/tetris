@@ -94,6 +94,12 @@ public class GameScreen extends ScreenAdapter {
             return;
         }
 
+        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) {
+            controller.setHorizontalDirection(-1);
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
+            controller.setHorizontalDirection(1);
+        }
         boolean left = Gdx.input.isKeyPressed(Input.Keys.LEFT);
         boolean right = Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         controller.setHorizontalDirection((left && !right) ? -1 : (right && !left) ? 1 : 0);

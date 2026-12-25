@@ -55,6 +55,16 @@ class GameControllerTest {
     }
 
     @Test
+    void horizontalTapMovesImmediatelyWithoutWaitingForDas() {
+        GameController controller = new GameController(new Random(0), new EventBus());
+        int startX = controller.getSession().getCurrent().getX();
+        controller.setHorizontalDirection(-1);
+        assertEquals(startX - 1, controller.getSession().getCurrent().getX());
+        controller.setHorizontalDirection(0);
+        assertEquals(startX - 1, controller.getSession().getCurrent().getX());
+    }
+
+    @Test
     void dasAndArrRepeatHorizontalMovement() {
         GameController controller = new GameController(new Random(0), new EventBus());
         controller.setHorizontalDirection(-1);
