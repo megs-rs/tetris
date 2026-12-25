@@ -27,6 +27,8 @@ public class GameScreen extends ScreenAdapter {
     private static final float SIDE_LEFT = BOARD_X;
     private static final float SIDE_RIGHT = WORLD_WIDTH - (BOARD_X + BOARD_W);
     private static final float GRAVITY_SECONDS = 1.0f;
+    private static final float DAS_SECONDS = 0.15f;
+    private static final float ARR_SECONDS = 0.04f;
 
     private final TetrisGame game;
     private final OrthographicCamera camera;
@@ -34,6 +36,9 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes;
     private final GameSession session;
     private float gravityTimer;
+    private int horizontalDirection;
+    private float horizontalTimer;
+    private boolean horizontalRepeating;
 
     public GameScreen(TetrisGame game) {
         this.game = game;
@@ -44,6 +49,9 @@ public class GameScreen extends ScreenAdapter {
         this.shapes = new ShapeRenderer();
         this.session = new GameSession();
         this.gravityTimer = 0f;
+        this.horizontalDirection = 0;
+        this.horizontalTimer = 0f;
+        this.horizontalRepeating = false;
     }
 
     @Override
@@ -76,12 +84,7 @@ public class GameScreen extends ScreenAdapter {
             return;
         }
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) {
-            session.tryMove(-1, 0);
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
-            session.tryMove(1, 0);
-        }
+        updateHorizontalMovement(delta);
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.X)) {
             session.tryRotateClockwise();
         }
@@ -96,6 +99,37 @@ public class GameScreen extends ScreenAdapter {
         while (gravityTimer >= GRAVITY_SECONDS) {
             gravityTimer -= GRAVITY_SECONDS;
             session.tickGravity();
+        }
+    }
+
+    private void updateHorizontalMovement(float delta) {
+        float dt = Math.min(delta, 0.1f);
+        boolean left = Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        boolean right = Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        int direction = (left && !right) ? -1 : (right && !left) ? 1 : 0;
+
+        if (direction == 0) {
+            horizontalDirection = 0;
+            horizontalTimer = 0f;
+            horizontalRepeating = false;
+            return;
+        }
+        if (direction != horizontalDirection) {
+            horizontalDirection = direction;
+            horizontalTimer = 0f;
+            horizontalRepeating = false;
+            session.tryMove(direction, 0);
+            return;
+        }
+        horizontalTimer += dt;
+        float rate = horizontalRepeating ? ARR_SECONDS : DAS_SECONDS;
+        while (horizontalTimer >= rate) {
+            horizontalTimer -= rate;
+            if (!horizontalRepeating) {
+                horizontalRepeating = true;
+                rate = ARR_SECONDS;
+            }
+            session.tryMove(direction, 0);
         }
     }
 
