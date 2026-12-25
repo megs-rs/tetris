@@ -17,6 +17,7 @@ import com.example.tetris.rules.Cell;
 import com.example.tetris.rules.GameSession;
 import com.example.tetris.rules.PieceType;
 import com.example.tetris.rules.Rotation;
+import com.example.tetris.rules.Scoring;
 import com.example.tetris.rules.ShapeCatalog;
 import com.example.tetris.rules.Tetromino;
 
@@ -311,12 +312,13 @@ public class GameScreen extends ScreenAdapter {
         game.getFont().draw(game.getBatch(), "NEXT", BOARD_X + BOARD_W + 18, BOARD_Y + BOARD_H - 10);
 
         game.getFont().setColor(new Color(0.8f, 0.8f, 0.85f, 1f));
+        Scoring scoring = session.getScoring();
         game.getFont().draw(game.getBatch(), "PONTOS", 14, BOARD_Y + 230);
-        game.getFont().draw(game.getBatch(), "0", 14, BOARD_Y + 210);
+        game.getFont().draw(game.getBatch(), String.valueOf(scoring.getScore()), 14, BOARD_Y + 210);
         game.getFont().draw(game.getBatch(), "NIVEL", 14, BOARD_Y + 160);
-        game.getFont().draw(game.getBatch(), "1", 14, BOARD_Y + 140);
+        game.getFont().draw(game.getBatch(), String.valueOf(scoring.getLevel()), 14, BOARD_Y + 140);
         game.getFont().draw(game.getBatch(), "LINHAS", 14, BOARD_Y + 90);
-        game.getFont().draw(game.getBatch(), "0", 14, BOARD_Y + 70);
+        game.getFont().draw(game.getBatch(), String.valueOf(scoring.getTotalLines()), 14, BOARD_Y + 70);
 
         game.getFont().setColor(new Color(0.65f, 0.65f, 0.72f, 1f));
         game.getFont().draw(game.getBatch(), "<- -> mover", 14, 68);

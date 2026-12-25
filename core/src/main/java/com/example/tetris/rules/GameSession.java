@@ -12,7 +12,10 @@ public class GameSession {
     private final Board board;
     private final BagRandomizer bag;
     private final Deque<PieceType> preview = new ArrayDeque<>();
+    private final Scoring scoring = new Scoring();
     private Tetromino current;
+    private boolean lastActionWasRotation;
+    private Scoring.LockResult lastLockResult;
     private PieceType held;
     private boolean holdUsed;
     private boolean gameOver;
@@ -33,6 +36,14 @@ public class GameSession {
 
     public Board getBoard() {
         return board;
+    }
+
+    public Scoring getScoring() {
+        return scoring;
+    }
+
+    public Scoring.LockResult getLastLockResult() {
+        return lastLockResult;
     }
 
     public Tetromino getCurrent() {
@@ -107,6 +118,7 @@ public class GameSession {
             return false;
         }
         current.move(dx, dy);
+        lastActionWasRotation = false;
         return true;
     }
 
@@ -131,6 +143,7 @@ public class GameSession {
             rotated.move(kick[0], kick[1]);
             if (!board.collides(rotated)) {
                 current = rotated;
+                lastActionWasRotation = true;
                 return true;
             }
         }
@@ -152,15 +165,61 @@ public class GameSession {
         if (gameOver || current == null) {
             return;
         }
+        int cells = 0;
         while (tryMove(0, 1)) {
-            // keep dropping
+            cells++;
         }
+        scoring.addDropPoints(cells, true);
         lockCurrent();
     }
 
+    public void softDropCells(int cells) {
+        if (cells > 0) {
+            scoring.addDropPoints(cells, false);
+        }
+    }
+
+    public boolean detectTSpin() {
+        if (current == null || current.getType() != PieceType.T || !lastActionWasRotation) {
+            return false;
+        }
+        int x = current.getX();
+        int y = current.getY();
+        int corners = 0;
+        if (isFilledOrWall(y, x) == 1) corners++;
+        if (isFilledOrWall(y, x + 2) == 1) corners++;
+        if (isFilledOrWall(y + 2, x) == 1) corners++;
+        if (isFilledOrWall(y + 2, x + 2) == 1) corners++;
+        if (corners < 3) {
+            return false;
+        }
+        int frontA = 0;
+        int frontB = 0;
+        switch (current.getRotation()) {
+            case R0 -> { frontA = isFilledOrWall(y, x); frontB = isFilledOrWall(y, x + 2); }
+            case R -> { frontA = isFilledOrWall(y, x + 2); frontB = isFilledOrWall(y + 2, x + 2); }
+            case R2 -> { frontA = isFilledOrWall(y + 2, x); frontB = isFilledOrWall(y + 2, x + 2); }
+            case L -> { frontA = isFilledOrWall(y, x); frontB = isFilledOrWall(y + 2, x); }
+        }
+        return frontA == 1 && frontB == 1;
+    }
+
+    private int isFilledOrWall(int row, int col) {
+        if (row < 0 || col < 0 || col >= Board.WIDTH || row >= Board.HEIGHT) {
+            return 1;
+        }
+        Cell cell = board.get(row, col);
+        return cell != null && !cell.isEmpty() ? 1 : 0;
+    }
+
     private void lockCurrent() {
+        boolean tSpin = detectTSpin();
         board.place(current);
-        board.clearFullLines();
+        int cleared = board.clearFullLines();
+        boolean perfectClear = board.isCompleteEmpty();
+        int points = scoring.registerLock(new Scoring.LockResult(cleared, tSpin, perfectClear, 0, scoring.getLevel()));
+        lastLockResult = new Scoring.LockResult(cleared, tSpin, perfectClear, points, scoring.getLevel());
+        lastActionWasRotation = false;
         spawnNext();
     }
 }

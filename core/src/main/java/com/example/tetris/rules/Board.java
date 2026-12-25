@@ -130,6 +130,15 @@ public class Board {
         return false;
     }
 
+    public boolean isCompleteEmpty() {
+        for (int row = 0; row < HEIGHT; row++) {
+            if (!isRowEmpty(row)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void placeAt(int row, int col, Cell cell) {
         if (row >= 0 && row < HEIGHT && col >= 0 && col < WIDTH) {
             cells[row][col] = cell;

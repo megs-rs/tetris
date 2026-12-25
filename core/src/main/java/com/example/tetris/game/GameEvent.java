@@ -7,5 +7,7 @@ public enum GameEvent {
     HARD_DROP,
     LOCK,
     HOLD,
+    LINE_CLEAR,
+    T_SPIN,
     GAME_OVER
 }

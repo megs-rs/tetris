@@ -1,6 +1,7 @@
 package com.example.tetris.game;
 
 import com.example.tetris.rules.GameSession;
+import com.example.tetris.rules.Scoring;
 import com.example.tetris.rules.Tetromino;
 
 import java.util.Random;
@@ -96,6 +97,20 @@ public class GameController {
         if (!isActive()) return;
         session.hardDrop();
         events.emit(GameEvent.HARD_DROP);
+        onPieceLocked();
+    }
+
+    private void onPieceLocked() {
+        events.emit(GameEvent.LOCK);
+        Scoring.LockResult result = session.getLastLockResult();
+        if (result != null) {
+            if (result.tSpin()) {
+                events.emit(GameEvent.T_SPIN);
+            }
+            if (result.clearedLines() > 0) {
+                events.emit(GameEvent.LINE_CLEAR);
+            }
+        }
         resetLockState();
         checkGameOver();
     }
@@ -138,6 +153,7 @@ public class GameController {
             gravityTimer -= interval;
             if (session.tryMove(0, 1)) {
                 if (softDrop) {
+                    session.softDropCells(1);
                     events.emit(GameEvent.SOFT_DROP);
                 }
                 grounded = false;
@@ -163,9 +179,7 @@ public class GameController {
 
     private void lockPiece() {
         session.hardDrop();
-        events.emit(GameEvent.LOCK);
-        resetLockState();
-        checkGameOver();
+        onPieceLocked();
     }
 
     private void onPieceAdjusted() {
@@ -194,7 +208,8 @@ public class GameController {
     }
 
     public float gravityInterval() {
-        return 1.0f;
+        int level = session.getScoring().getLevel();
+        return (float) Math.max(1f / 60f, Math.pow(0.8 - (level - 1) * 0.007, level - 1));
     }
 
     public Tetromino getGhost() {
