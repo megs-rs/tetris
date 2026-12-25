@@ -36,6 +36,7 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes;
     private final GameController controller;
     private final GameSession session;
+    private boolean ghostEnabled = true;
 
     public GameScreen(TetrisGame game) {
         this.game = game;
@@ -109,6 +110,9 @@ public class GameScreen extends ScreenAdapter {
                 || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_RIGHT)) {
             controller.hold();
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.G)) {
+            ghostEnabled = !ghostEnabled;
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             controller.hardDrop();
         }
@@ -121,21 +125,39 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void drawGhost() {
+        if (!ghostEnabled) return;
         Tetromino ghost = controller.getGhost();
         if (ghost == null) return;
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        Color color = colorFor(Cell.fromPiece(ghost.getType()));
-        shapes.setColor(color.r, color.g, color.b, 0.22f);
         int[][] mask = ShapeCatalog.mask(ghost.getType(), ghost.getRotation());
+        Color base = colorFor(Cell.fromPiece(ghost.getType()));
+        Color tint = new Color(
+                base.r * 0.35f + 0.55f,
+                base.g * 0.35f + 0.55f,
+                base.b * 0.35f + 0.55f,
+                1f);
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(tint.r, tint.g, tint.b, 0.16f);
         for (int mr = 0; mr < mask.length; mr++) {
             for (int mc = 0; mc < mask[mr].length; mc++) {
                 if (mask[mr][mc] == 0) continue;
                 int row = ghost.getY() + mr;
                 int col = ghost.getX() + mc;
                 if (row < Board.HIDDEN_ROWS) continue;
-                float x = BOARD_X + col * CELL + 1;
-                float y = boardYForRow(row) + 1;
-                shapes.rect(x, y, CELL - 2, CELL - 2);
+                shapes.rect(BOARD_X + col * CELL + 2, boardYForRow(row) + 2, CELL - 4, CELL - 4);
+            }
+        }
+        shapes.end();
+
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        shapes.setColor(tint.r, tint.g, tint.b, 0.55f);
+        for (int mr = 0; mr < mask.length; mr++) {
+            for (int mc = 0; mc < mask[mr].length; mc++) {
+                if (mask[mr][mc] == 0) continue;
+                int row = ghost.getY() + mr;
+                int col = ghost.getX() + mc;
+                if (row < Board.HIDDEN_ROWS) continue;
+                shapes.rect(BOARD_X + col * CELL + 2, boardYForRow(row) + 2, CELL - 4, CELL - 4);
             }
         }
         shapes.end();
