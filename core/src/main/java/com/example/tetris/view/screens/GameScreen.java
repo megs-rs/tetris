@@ -333,7 +333,7 @@ public class GameScreen extends ScreenAdapter {
             game.getFont().getData().setScale(1.0f);
             game.getFont().draw(game.getBatch(), "P/ESC: retomar", BOARD_X + 50, BOARD_Y + BOARD_H / 2f - 10);
             game.getFont().draw(game.getBatch(), "R: reiniciar", BOARD_X + 60, BOARD_Y + BOARD_H / 2f - 40);
-            game.getFont().draw(game.getBatch(), "M / ESC: sair", BOARD_X + 45, BOARD_Y + BOARD_H / 2f - 70);
+            game.getFont().draw(game.getBatch(), "M: sair", BOARD_X + 60, BOARD_Y + BOARD_H / 2f - 70);
         }
         if (session.isGameOver()) {
             game.getFont().setColor(Color.RED);
