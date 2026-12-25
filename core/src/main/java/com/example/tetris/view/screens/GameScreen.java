@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.example.tetris.TetrisGame;
+import com.example.tetris.game.GameController;
+import com.example.tetris.game.GameState;
 import com.example.tetris.rules.Board;
 import com.example.tetris.rules.Cell;
 import com.example.tetris.rules.GameSession;
@@ -28,19 +30,12 @@ public class GameScreen extends ScreenAdapter {
     private static final float BOARD_Y = 40f;
     private static final float SIDE_LEFT = BOARD_X;
     private static final float SIDE_RIGHT = WORLD_WIDTH - (BOARD_X + BOARD_W);
-    private static final float GRAVITY_SECONDS = 1.0f;
-    private static final float DAS_SECONDS = 0.15f;
-    private static final float ARR_SECONDS = 0.04f;
-
     private final TetrisGame game;
     private final OrthographicCamera camera;
     private final Viewport viewport;
     private final ShapeRenderer shapes;
+    private final GameController controller;
     private final GameSession session;
-    private float gravityTimer;
-    private int horizontalDirection;
-    private float horizontalTimer;
-    private boolean horizontalRepeating;
 
     public GameScreen(TetrisGame game) {
         this.game = game;
@@ -49,11 +44,8 @@ public class GameScreen extends ScreenAdapter {
         this.camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0f);
         this.camera.update();
         this.shapes = new ShapeRenderer();
-        this.session = new GameSession();
-        this.gravityTimer = 0f;
-        this.horizontalDirection = 0;
-        this.horizontalTimer = 0f;
-        this.horizontalRepeating = false;
+        this.controller = new GameController();
+        this.session = controller.getSession();
     }
 
     @Override
@@ -69,6 +61,7 @@ public class GameScreen extends ScreenAdapter {
         drawPanels();
         drawBoardBackground();
         drawPlacedBlocks();
+        drawGhost();
         drawCurrentPiece();
         drawGrid();
         drawSidePieces();
@@ -76,68 +69,76 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void handleInput(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
             game.setScreen(new MenuScreen(game));
             return;
         }
-        if (session.isGameOver()) {
+        if (controller.getState() == GameState.GAME_OVER) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.R) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
                 game.setScreen(new GameScreen(game));
             }
             return;
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.P) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            if (controller.getState() == GameState.PAUSED) {
+                controller.resume();
+            } else {
+                controller.pause();
+            }
+            return;
+        }
+        if (controller.getState() == GameState.PAUSED) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+                game.setScreen(new GameScreen(game));
+            }
+            return;
+        }
 
-        updateHorizontalMovement(delta);
+        boolean left = Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        boolean right = Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        controller.setHorizontalDirection((left && !right) ? -1 : (right && !left) ? 1 : 0);
+        controller.setSoftDrop(Gdx.input.isKeyPressed(Input.Keys.DOWN));
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.X)) {
-            session.tryRotateClockwise();
+            controller.rotateClockwise();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
-            session.tryRotateCounterClockwise();
+            controller.rotateCounterClockwise();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.C) || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT)
                 || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_RIGHT)) {
-            session.tryHold();
+            controller.hold();
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            gravityTimer += delta * 10f;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            controller.hardDrop();
         }
 
-        gravityTimer += delta;
-        while (gravityTimer >= GRAVITY_SECONDS) {
-            gravityTimer -= GRAVITY_SECONDS;
-            session.tickGravity();
-        }
+        controller.update(delta);
     }
 
-    private void updateHorizontalMovement(float delta) {
-        float dt = Math.min(delta, 0.1f);
-        boolean left = Gdx.input.isKeyPressed(Input.Keys.LEFT);
-        boolean right = Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        int direction = (left && !right) ? -1 : (right && !left) ? 1 : 0;
+    public GameController getController() {
+        return controller;
+    }
 
-        if (direction == 0) {
-            horizontalDirection = 0;
-            horizontalTimer = 0f;
-            horizontalRepeating = false;
-            return;
-        }
-        if (direction != horizontalDirection) {
-            horizontalDirection = direction;
-            horizontalTimer = 0f;
-            horizontalRepeating = false;
-            session.tryMove(direction, 0);
-            return;
-        }
-        horizontalTimer += dt;
-        float rate = horizontalRepeating ? ARR_SECONDS : DAS_SECONDS;
-        while (horizontalTimer >= rate) {
-            horizontalTimer -= rate;
-            if (!horizontalRepeating) {
-                horizontalRepeating = true;
-                rate = ARR_SECONDS;
+    private void drawGhost() {
+        Tetromino ghost = controller.getGhost();
+        if (ghost == null) return;
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        Color color = colorFor(Cell.fromPiece(ghost.getType()));
+        shapes.setColor(color.r, color.g, color.b, 0.22f);
+        int[][] mask = ShapeCatalog.mask(ghost.getType(), ghost.getRotation());
+        for (int mr = 0; mr < mask.length; mr++) {
+            for (int mc = 0; mc < mask[mr].length; mc++) {
+                if (mask[mr][mc] == 0) continue;
+                int row = ghost.getY() + mr;
+                int col = ghost.getX() + mc;
+                if (row < Board.HIDDEN_ROWS) continue;
+                float x = BOARD_X + col * CELL + 1;
+                float y = boardYForRow(row) + 1;
+                shapes.rect(x, y, CELL - 2, CELL - 2);
             }
-            session.tryMove(direction, 0);
         }
+        shapes.end();
     }
 
     private void drawPanels() {
@@ -303,6 +304,14 @@ public class GameScreen extends ScreenAdapter {
         game.getFont().draw(game.getBatch(), "Baixo: cair", 14, 32);
         game.getFont().draw(game.getBatch(), "C: hold", 14, 14);
 
+        if (controller.getState() == GameState.PAUSED) {
+            game.getFont().setColor(Color.WHITE);
+            game.getFont().getData().setScale(1.6f);
+            game.getFont().draw(game.getBatch(), "PAUSADO", BOARD_X + 70, BOARD_Y + BOARD_H / 2f + 30);
+            game.getFont().getData().setScale(1.0f);
+            game.getFont().draw(game.getBatch(), "P/ESC: retomar", BOARD_X + 50, BOARD_Y + BOARD_H / 2f - 10);
+            game.getFont().draw(game.getBatch(), "R: reiniciar", BOARD_X + 60, BOARD_Y + BOARD_H / 2f - 40);
+        }
         if (session.isGameOver()) {
             game.getFont().setColor(Color.RED);
             game.getFont().getData().setScale(1.6f);

@@ -3,6 +3,8 @@ package com.example.tetris;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.example.tetris.game.GameState;
+import com.example.tetris.view.screens.GameScreen;
 import com.example.tetris.view.screens.MenuScreen;
 
 public class TetrisGame extends Game {
@@ -22,6 +24,15 @@ public class TetrisGame extends Game {
 
     public BitmapFont getFont() {
         return font;
+    }
+
+    @Override
+    public void pause() {
+        super.pause();
+        if (getScreen() instanceof GameScreen gameScreen
+                && gameScreen.getController().getState() == GameState.PLAYING) {
+            gameScreen.getController().pause();
+        }
     }
 
     @Override
