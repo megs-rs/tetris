@@ -52,6 +52,33 @@ public class GameSession {
         return true;
     }
 
+    public boolean tryRotateClockwise() {
+        return tryRotate(true);
+    }
+
+    public boolean tryRotateCounterClockwise() {
+        return tryRotate(false);
+    }
+
+    private boolean tryRotate(boolean clockwise) {
+        if (gameOver || current == null) {
+            return false;
+        }
+        Rotation from = current.getRotation();
+        Rotation to = clockwise ? from.clockwise() : from.counterClockwise();
+        int[][] kicks = SrsKickTable.kicks(current.getType(), from, to);
+        for (int[] kick : kicks) {
+            Tetromino rotated = current.copy();
+            rotated.setRotation(to);
+            rotated.move(kick[0], kick[1]);
+            if (!board.collides(rotated)) {
+                current = rotated;
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean tickGravity() {
         if (gameOver || current == null) {
             return false;

@@ -82,6 +82,12 @@ public class GameScreen extends ScreenAdapter {
         if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
             session.tryMove(1, 0);
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.X)) {
+            session.tryRotateClockwise();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
+            session.tryRotateCounterClockwise();
+        }
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             gravityTimer += delta * 10f;
         }
@@ -201,7 +207,8 @@ public class GameScreen extends ScreenAdapter {
         game.getFont().draw(game.getBatch(), "0", 14, BOARD_Y + 70);
 
         game.getFont().setColor(new Color(0.65f, 0.65f, 0.72f, 1f));
-        game.getFont().draw(game.getBatch(), "<- -> mover", 14, 50);
+        game.getFont().draw(game.getBatch(), "<- -> mover", 14, 68);
+        game.getFont().draw(game.getBatch(), "Z/X/Up: girar", 14, 50);
         game.getFont().draw(game.getBatch(), "Baixo: cair", 14, 32);
         game.getFont().draw(game.getBatch(), "ESC: menu", 14, 14);
 
