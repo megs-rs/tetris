@@ -13,6 +13,8 @@ import com.example.tetris.TetrisGame;
 import com.example.tetris.rules.Board;
 import com.example.tetris.rules.Cell;
 import com.example.tetris.rules.GameSession;
+import com.example.tetris.rules.PieceType;
+import com.example.tetris.rules.Rotation;
 import com.example.tetris.rules.ShapeCatalog;
 import com.example.tetris.rules.Tetromino;
 
@@ -69,6 +71,7 @@ public class GameScreen extends ScreenAdapter {
         drawPlacedBlocks();
         drawCurrentPiece();
         drawGrid();
+        drawSidePieces();
         drawHud();
     }
 
@@ -90,6 +93,10 @@ public class GameScreen extends ScreenAdapter {
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
             session.tryRotateCounterClockwise();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.C) || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT)
+                || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_RIGHT)) {
+            session.tryHold();
         }
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             gravityTimer += delta * 10f;
@@ -220,6 +227,56 @@ public class GameScreen extends ScreenAdapter {
         shapes.end();
     }
 
+    private void drawSidePieces() {
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        float leftCenter = 8 + (SIDE_LEFT - 16) / 2f;
+        float rightCenter = BOARD_X + BOARD_W + 8 + (SIDE_RIGHT - 16) / 2f;
+        float alpha = session.isHoldUsed() ? 0.35f : 1f;
+        if (session.getHeld() != null) {
+            drawMiniPiece(session.getHeld(), leftCenter, BOARD_Y + BOARD_H - 80, alpha);
+        }
+        int index = 0;
+        for (PieceType type : session.getPreview()) {
+            drawMiniPiece(type, rightCenter, BOARD_Y + BOARD_H - 80 - index * 95, 1f);
+            index++;
+        }
+        shapes.end();
+    }
+
+    private void drawMiniPiece(PieceType type, float centerX, float centerY, float alpha) {
+        int[][] mask = ShapeCatalog.mask(type, Rotation.R0);
+        int minCol = 4;
+        int maxCol = -1;
+        int minRow = 4;
+        int maxRow = -1;
+        for (int r = 0; r < 4; r++) {
+            for (int c = 0; c < 4; c++) {
+                if (mask[r][c] != 0) {
+                    minCol = Math.min(minCol, c);
+                    maxCol = Math.max(maxCol, c);
+                    minRow = Math.min(minRow, r);
+                    maxRow = Math.max(maxRow, r);
+                }
+            }
+        }
+        if (maxCol < 0) return;
+        float mini = 16f;
+        float width = (maxCol - minCol + 1) * mini;
+        float height = (maxRow - minRow + 1) * mini;
+        float originX = centerX - width / 2f;
+        float originY = centerY - height / 2f;
+        Color color = colorFor(Cell.fromPiece(type));
+        shapes.setColor(color.r, color.g, color.b, alpha);
+        for (int r = minRow; r <= maxRow; r++) {
+            for (int c = minCol; c <= maxCol; c++) {
+                if (mask[r][c] != 0) {
+                    shapes.rect(originX + (c - minCol) * mini + 1,
+                            originY + (maxRow - r) * mini + 1, mini - 2, mini - 2);
+                }
+            }
+        }
+    }
+
     private void drawHud() {
         game.getBatch().setProjectionMatrix(camera.combined);
         game.getBatch().begin();
@@ -244,7 +301,7 @@ public class GameScreen extends ScreenAdapter {
         game.getFont().draw(game.getBatch(), "<- -> mover", 14, 68);
         game.getFont().draw(game.getBatch(), "Z/X/Up: girar", 14, 50);
         game.getFont().draw(game.getBatch(), "Baixo: cair", 14, 32);
-        game.getFont().draw(game.getBatch(), "ESC: menu", 14, 14);
+        game.getFont().draw(game.getBatch(), "C: hold", 14, 14);
 
         if (session.isGameOver()) {
             game.getFont().setColor(Color.RED);

@@ -1,11 +1,20 @@
 package com.example.tetris.rules;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 import java.util.Random;
 
 public class GameSession {
+    public static final int PREVIEW_COUNT = 5;
+
     private final Board board;
-    private final Random random;
+    private final BagRandomizer bag;
+    private final Deque<PieceType> preview = new ArrayDeque<>();
     private Tetromino current;
+    private PieceType held;
+    private boolean holdUsed;
     private boolean gameOver;
 
     public GameSession() {
@@ -14,8 +23,11 @@ public class GameSession {
 
     public GameSession(Random random) {
         this.board = new Board();
-        this.random = random;
+        this.bag = new BagRandomizer(random);
         this.gameOver = false;
+        this.held = null;
+        this.holdUsed = false;
+        fillPreview();
         spawnNext();
     }
 
@@ -27,15 +39,57 @@ public class GameSession {
         return current;
     }
 
+    public List<PieceType> getPreview() {
+        return new ArrayList<>(preview);
+    }
+
+    public PieceType getHeld() {
+        return held;
+    }
+
+    public boolean isHoldUsed() {
+        return holdUsed;
+    }
+
     public boolean isGameOver() {
         return gameOver;
     }
 
+    public boolean tryHold() {
+        if (gameOver || holdUsed || current == null) {
+            return false;
+        }
+        PieceType active = current.getType();
+        if (held == null) {
+            held = active;
+            spawnNext();
+        } else {
+            PieceType swap = held;
+            held = active;
+            current = Tetromino.spawn(swap);
+            if (board.collides(current)) {
+                gameOver = true;
+            }
+        }
+        holdUsed = true;
+        return true;
+    }
+
     public void spawnNext() {
-        PieceType type = PieceType.values()[random.nextInt(PieceType.values().length)];
-        current = Tetromino.spawn(type);
+        if (preview.isEmpty()) {
+            fillPreview();
+        }
+        current = Tetromino.spawn(preview.removeFirst());
+        fillPreview();
+        holdUsed = false;
         if (board.collides(current)) {
             gameOver = true;
+        }
+    }
+
+    private void fillPreview() {
+        while (preview.size() < PREVIEW_COUNT) {
+            preview.addLast(bag.next());
         }
     }
 
